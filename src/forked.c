@@ -25,10 +25,8 @@ int main() {
             exit(EXIT_SUCCESS);
         }
 
-        // I am parent. I must make more children to serve clients
+        // I am parent. I must accept more connections and beget more children to serve them
     } 
 
-    // Wait for a signal to stop execution.
-    while(1);
     return 0;
 }

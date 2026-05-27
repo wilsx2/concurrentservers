@@ -28,8 +28,9 @@ int main() {
 
                 handle_client_loop(client_fd);
             } 
+            assert(0); // Unreachable
         }
-        // I am parent. I must beget more children.
+        // I am parent. I must beget children to accept connections.
     }
 
     // I will continue to run until I am stopped.
