@@ -16,7 +16,7 @@ int main() {
 
     struct sockaddr_in listen_addr = {
         .sin_family = AF_INET,
-        .sin_port = htons(5050),
+        .sin_port = htons(5555),
         .sin_addr = {INADDR_ANY}
     };
     bind(listen_fd, (struct sockaddr*)&listen_addr, sizeof(listen_addr));
