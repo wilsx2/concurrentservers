@@ -6,10 +6,9 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 add_compile_options(-Wall -Wextra -Werror)
 
 add_executable(sequential "src/sequential.c")
 add_executable(forked "src/forked.c")
 add_executable(preforked "src/preforked.c")
-# add_executable(sequential-mt "src/sequential-mt.c")

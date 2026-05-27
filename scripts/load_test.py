@@ -47,6 +47,7 @@ async def load_test(
     workers = [
         asyncio.create_task(worker(chunk_size, stop_event)) for _ in range(connections)
     ]
+    print("Starting")
 
     print("Running")
     start = asyncio.get_event_loop().time()
@@ -116,7 +117,7 @@ def main():
 
     try:
         asyncio.run(
-            load_test(args.path, args.connections, args.duration, args.chunk_size)
+            load_test(args.connections, args.duration, args.chunk_size)
         )
     except KeyboardInterrupt:
         sys.exit(0)
