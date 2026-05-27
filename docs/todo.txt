@@ -3,10 +3,10 @@
 [ ] Plotting script
 [ ] Others
     iterative
-    [X] Fork
-    [X] Pre-Fork
-    [ ] Threading
-    [ ] Pre-Threading
+    [X] Forked
+    [X] Pre-Forked
+    [X] Threaded
+    [ ] Pre-Threaded
     [ ] poll
     [ ] epoll
     [ ] io_uring
