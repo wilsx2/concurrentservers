@@ -10,6 +10,6 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 add_compile_options(-Wall -Wextra -Werror)
 
 add_executable(sequential "src/sequential.c")
-add_executable(forked "src/forked.c")
-add_executable(preforked "src/preforked.c")
+add_executable(forking "src/forking.c")
+add_executable(preforking "src/preforking.c")
 add_executable(threaded "src/threaded.c")
