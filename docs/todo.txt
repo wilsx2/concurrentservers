@@ -1,5 +1,6 @@
 [X] Iterative echo server
-[ ] Benchmarking system
+[X] Benchmarking script
+[ ] Plotting script
 [ ] Others
     iterative
     [ ] Fork
