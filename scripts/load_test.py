@@ -25,7 +25,7 @@ async def worker(
     while not stop_event.is_set():
         writer.write(payload)
         await writer.drain()
-        
+
         data = await asyncio.wait_for(
             reader.read(chunk_size),
             timeout=5.0,
@@ -41,44 +41,42 @@ async def worker(
 
 
 async def load_test(
-    path: str, connections: int, duration: float, chunk_size: int
+    connections: int, duration: float, chunk_size: int
 ) -> tuple[int, int]:
-    server = subprocess.Popen(path)
-    await asyncio.sleep(0.5)
-
     stop_event = asyncio.Event()
     workers = [
         asyncio.create_task(worker(chunk_size, stop_event)) for _ in range(connections)
     ]
 
-    print(
-        f"Starting\n"
-        f"    on {path}\n"
-        f"    with {connections} connections\n"
-        f"    for {duration} seconds\n"
-        f"    sending {chunk_size} bytes per write"
-    )
-
     print("Running")
-    for i in range(1,101):
-        await asyncio.sleep(duration / 100.0)
+    start = asyncio.get_event_loop().time()
+    deadline = start + duration
+
+    while True:
+        now = asyncio.get_event_loop().time()
+        elapsed = now - start
+        if elapsed >= duration:
+            break
+        pct = elapsed / duration * 100
         print(
-            f"\r    {duration * (i / 100.0):.2f}/{duration}s ({i}%)             ",
+            f"\r    {elapsed:.2f}/{duration}s ({pct:.0f}%)             ",
             end="",
             flush=True,
         )
+        tick = duration / 100.0
+        remaining = deadline - asyncio.get_event_loop().time()
+        await asyncio.sleep(min(tick, remaining))
     print("\nComplete")
     stop_event.set()
 
-    await asyncio.sleep(0.5) # Wait for workers to disconnect before we forcibly terminate the server
-    server.terminate()
-
-    results = await asyncio.gather(*workers, return_exceptions=False)
+    results = await asyncio.gather(*workers, return_exceptions=True)
 
     total_sent = 0
     total_received = 0
 
     for result in results:
+        if isinstance(result, Exception):
+            continue
         sent, received = result
         total_sent += sent
         total_received += received
@@ -88,16 +86,15 @@ async def load_test(
     avg_mbps_received = calc_mbps(total_received, duration)
     avg_mbps_processed = calc_mbps(total_processed, duration)
 
-
-    print(f"    Processed {avg_mbps_processed:.1f} Mbps\n"
-          f"    (Sent {avg_mbps_sent:.1f} Mbps)\n"
-          f"    (Received {avg_mbps_received:.1f} Mbps)")
+    print(
+        f"    Processed {avg_mbps_processed:.1f} Mbps\n"
+        f"    (Sent {avg_mbps_sent:.1f} Mbps)\n"
+        f"    (Received {avg_mbps_received:.1f} Mbps)"
+    )
     return total_sent, total_received
-
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--path", "-p", required=True)
     parser.add_argument(
         "--connections",
         "-c",
