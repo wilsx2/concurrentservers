@@ -4,7 +4,7 @@
 [ ] Others
     iterative
     [X] Fork
-    [ ] Pre-Fork
+    [X] Pre-Fork
     [ ] Threading
     [ ] Pre-Threading
     [ ] poll
