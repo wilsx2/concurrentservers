@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.15)
+project(http_from_scratch LANGUAGES C CXX)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_compile_options(-Wall -Wextra -Werror)
+
+add_executable(sequential "src/sequential")

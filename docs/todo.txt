@@ -1,0 +1,15 @@
+[X] Iterative echo server
+[ ] Benchmarking system
+[ ] Others
+    iterative
+    [ ] Fork
+    [ ] Pre-Fork
+    [ ] Threading
+    [ ] Pre-Threading
+    [ ] poll
+    [ ] epoll
+    [ ] io_uring
+[ ]+ Become C++
+[ ]+ Become Coroutines
+[ ]+ Compare to Boost::Asio
+[ ]+ Attempt multi-threading / processing at the same time
