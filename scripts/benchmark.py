@@ -10,20 +10,19 @@ from datetime import datetime
 from serverserver import PORT
 
 def request_server(host: str, name: str) -> None:
-    print(f"Requesting '{name}' from {host}")
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
         client_socket.connect((host, PORT))
         client_socket.sendall(name.encode())
         response = client_socket.recv(1024).decode()
-        print(response)
     if response != "SUCCESS":
         raise Exception("Received error from server-server: " + response)
 
 def benchmark_single(
     host: str, name: str, concurrency: int, duration: int, threads: int
 ) -> None:
+    print(f"{name}:{concurrency}")
     request_server(host, name)
-    time.sleep(1.0)
+    time.sleep(0.25)
 
     # Load test
     args = ["wrk", f"-t{threads}", f"-c{concurrency}", f"-d{duration}s", f"-s./scripts/report.lua", f"http://{host}:8080/"]
@@ -70,14 +69,14 @@ def main():
     parser.add_argument(
         "--servers", "-s",
         type=str,
-        default="threaded prethreaded",
-        help="Servers to request and benchmark"
+        default="sequential,forking,preforking,threaded,prethreaded",
+        help="Comma seperated list of servers to request and benchmark"
     )
     parser.add_argument(
         "--concurrencies", "-c",
         type=str,
-        default="10 20 30 40 50 60 70 80 90 100",
-        help="Number of concurrent connections, may list multiple to run (default: 10 20 30 40 50 60 70 80 90 100)",
+        default="16,32,64,128,256,512,1028,2056",
+        help="Comma separated list of concurrent connections to run (default: 16,32,64,128,256,512,1028,2056)",
     )
     parser.add_argument(
         "--duration", "-d",
@@ -94,7 +93,7 @@ def main():
     parser.add_argument(
         "--repeat", "-r",
         type=int,
-        default=1,
+        default=5,
         help="Number of times to run (default: 1)"
     )
     args = parser.parse_args()
@@ -103,8 +102,8 @@ def main():
         for _ in range(args.repeat):
             benchmark_batch(
                 args.host,
-                args.servers.split(" "),
-                list(map(int,args.concurrencies.split(" "))),
+                args.servers.split(","),
+                list(map(int,args.concurrencies.split(","))),
                 args.duration,
                 args.threads    
             )
