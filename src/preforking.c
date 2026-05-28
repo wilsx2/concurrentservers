@@ -9,9 +9,8 @@
 
 int main() {
     int listen_fd = create_listener();
-
-    for (int i = 0; i < SIZE_OF_PROCESS_POOL; ++i)
-    {
+    
+    for (int i = 0; i < SIZE_OF_PROCESS_POOL; ++i) {
         pid_t pid = fork();
         assert(pid > -1);
 

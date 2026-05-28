@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <assert.h>
 
-void *threaded_handle_client_loop(void *arg) {
+void *threaded_handle_client_loop(void *ptr) {
     pthread_detach(pthread_self()); // The OS can free my resources
-    handle_client_loop((int)((uintptr_t) arg));
+    handle_client_loop((int)((uintptr_t) ptr));
     pthread_exit(NULL);
 }
 
