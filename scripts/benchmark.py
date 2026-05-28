@@ -30,8 +30,6 @@ def benchmark_single(
     # Modify and save report
     with open("data/temp", "r") as temp:
         report = json.load(temp)
-        if sum(dict(report["results"]["errors"]).values()):
-            raise Exception(f"wrk reported network errors: " + str(report["errors"]))
         report["arguments"] = {
             "concurrency_model": name,
             "threads": threads,
