@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import socket
 import argparse
 import os
 import sys
@@ -6,20 +7,30 @@ import subprocess
 import time
 import json
 from datetime import datetime
+from serverserver import PORT
+
+def request_server(host: str, name: str) -> None:
+    print(f"Requesting '{name}' from {host}")
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+        client_socket.connect((host, PORT))
+        client_socket.sendall(name.encode())
+        response = client_socket.recv(1024).decode()
+        print(response)
+    if response != "SUCCESS":
+        raise Exception("Received error from server-server: " + response)
 
 def benchmark_single(
-    name: str, concurrency: int, duration: int, threads: int
+    host: str, name: str, concurrency: int, duration: int, threads: int
 ) -> None:
-    # Run server and load test it
-    server = subprocess.Popen("./build/" + name)
-    time.sleep(0.25)
-    args = ["wrk", f"-t{threads}", f"-c{concurrency}", f"-d{duration}s", f"-s./scripts/report.lua", f"http://127.0.0.1:8080/"]
-    print(" ".join(args))
-    subprocess.run(args)
-    time.sleep(0.25)
-    server.terminate()
+    request_server(host, name)
+    time.sleep(1.0)
 
-    # Modify report
+    # Load test
+    args = ["wrk", f"-t{threads}", f"-c{concurrency}", f"-d{duration}s", f"-s./scripts/report.lua", f"http://{host}:8080/"]
+    print(" ".join(args))
+    subprocess.run(args, stdout=subprocess.DEVNULL)
+
+    # Modify and save report
     with open("data/temp", "r") as temp:
         report = json.load(temp)
         if sum(dict(report["results"]["errors"]).values()):
@@ -32,17 +43,18 @@ def benchmark_single(
         }
 
         datetime_string = datetime.now().strftime("%S:%M:%H:%d:%m:%Y")
-        with open(f"data/{datetime_string}.json", "w") as final:
+        os.makedirs(f"data/{name}/", exist_ok= True)
+        with open(f"data/{name}/{datetime_string}.json", "w") as final:
             json.dump(report, final)
     os.remove("./data/temp")
 
 def benchmark_batch(
-    names: list[str], concurrencies: list[str], duration: int, threads: int
+    host: str, names: list[str], concurrencies: list[str], duration: int, threads: int
 ) -> bool:
     for name in names:
         for concurrency in concurrencies:
             try:
-                benchmark_single(name, concurrency, duration, threads)
+                benchmark_single(host, name, concurrency, duration, threads)
             except Exception as e:
                 print(f"Exception occured with {name} @ c={concurrency}: {e}")
                 continue
@@ -50,16 +62,22 @@ def benchmark_batch(
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
+        "--host", "-o",
+        type=str,
+        default="127.0.0.1",
+        help="Host running the 'serverserver.py' script"
+    )
+    parser.add_argument(
         "--servers", "-s",
         type=str,
-        default="sequential forking preforking threaded prethreaded",
-        help="Servers to run and benchmark"
+        default="threaded prethreaded",
+        help="Servers to request and benchmark"
     )
     parser.add_argument(
         "--concurrencies", "-c",
         type=str,
-        default="5 25 150 250 1000 2500 5000 10000",
-        help="Number of concurrent connections, may list multiple to run (default: 5 25 150 250 1000 2500 5000 10000)",
+        default="10 20 30 40 50 60 70 80 90 100",
+        help="Number of concurrent connections, may list multiple to run (default: 10 20 30 40 50 60 70 80 90 100)",
     )
     parser.add_argument(
         "--duration", "-d",
@@ -76,14 +94,15 @@ def main():
     parser.add_argument(
         "--repeat", "-r",
         type=int,
-        default=3,
-        help="Number of times to run (default: 3)"
+        default=1,
+        help="Number of times to run (default: 1)"
     )
     args = parser.parse_args()
 
     try:
         for _ in range(args.repeat):
             benchmark_batch(
+                args.host,
                 args.servers.split(" "),
                 list(map(int,args.concurrencies.split(" "))),
                 args.duration,
