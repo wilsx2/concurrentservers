@@ -21,9 +21,7 @@ def benchmark_single(
     host: str, name: str, concurrency: int, duration: int, threads: int
 ) -> None:
     print(f"{name}:{concurrency}")
-    request_server(host, name)
-    time.sleep(0.25)
-
+    
     # Load test
     args = ["wrk", f"-t{threads}", f"-c{concurrency}", f"-d{duration}s", f"-s./scripts/report.lua", f"http://{host}:8080/"]
     print(" ".join(args))
@@ -51,6 +49,13 @@ def benchmark_batch(
     host: str, names: list[str], concurrencies: list[str], duration: int, threads: int
 ) -> bool:
     for name in names:
+        try: 
+            request_server(host, name)
+            time.sleep(0.25)
+        except Exception as e:
+            print(f"Request for '{name}' failed: {e}")
+            continue
+
         for concurrency in concurrencies:
             try:
                 benchmark_single(host, name, concurrency, duration, threads)
