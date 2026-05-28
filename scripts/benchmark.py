@@ -52,19 +52,19 @@ def main():
     parser.add_argument(
         "--servers", "-s",
         type=str,
-        required=True,
+        default="sequential forking preforking threaded prethreaded",
         help="Servers to run and benchmark"
     )
     parser.add_argument(
         "--concurrencies", "-c",
         type=str,
-        default="10",
-        help="Number of concurrent connections, may list multiple to run (default: 10)",
+        default="5 25 150 250 1000 2500 5000 10000",
+        help="Number of concurrent connections, may list multiple to run (default: 5 25 150 250 1000 2500 5000 10000)",
     )
     parser.add_argument(
         "--duration", "-d",
         type=int,
-        default=3,
+        default=10,
         help="Test duration in seconds (default: 10)",
     )
     parser.add_argument(
@@ -73,15 +73,22 @@ def main():
         default=8,
         help="Threads to run with wrk (default: 8)"
     )
+    parser.add_argument(
+        "--repeat", "-r",
+        type=int,
+        default=3,
+        help="Number of times to run (default: 3)"
+    )
     args = parser.parse_args()
 
     try:
-        benchmark_batch(
-            args.servers.split(" "),
-            list(map(int,args.concurrencies.split(" "))),
-            args.duration,
-            args.threads    
-        )
+        for _ in range(args.repeat):
+            benchmark_batch(
+                args.servers.split(" "),
+                list(map(int,args.concurrencies.split(" "))),
+                args.duration,
+                args.threads    
+            )
     except KeyboardInterrupt:
         sys.exit(0)
 
