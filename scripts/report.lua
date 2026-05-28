@@ -1,5 +1,5 @@
-local io = require("io")
-local json = require("json")
+io = require "io"
+json = require "scripts/json"
 
 function done(summary, latency, requests)
     local report = json.encode {
@@ -10,7 +10,7 @@ function done(summary, latency, requests)
         }
     }
 
-    local file, err = io.open("./data/temp", "w")
+    local file, err = io.open("data/temp", "w")
     if file then
         file:write(report)
         file:close()
