@@ -1,0 +1,3 @@
+https://unixism.net/2019/04/linux-applications-performance-introduction/
+https://unixism.net/loti/index.html
+https://nick-black.com/dankwiki/index.php?title=Io_uring
