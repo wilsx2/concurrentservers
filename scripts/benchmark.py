@@ -90,8 +90,8 @@ def main():
     parser.add_argument(
         "--threads", "-t",
         type=int,
-        default=8,
-        help="Threads to run with wrk (default: 8)"
+        default=os.cpu_count(),
+        help="Threads to run with wrk (defaults to the max hardware threads of the machine's cpu)"
     )
     parser.add_argument(
         "--repeat", "-r",
