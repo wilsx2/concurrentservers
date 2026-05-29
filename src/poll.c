@@ -30,7 +30,7 @@ int main() {
     while (1) {
         int ret = poll(fds, MAXIMUM_SOCKETS, -1);
         if (ret < 0)
-            fatal_error("poll");
+            fatal_error("poll()");
 
         // Accept connections from listener
         if (fds[0].revents & POLLIN) {

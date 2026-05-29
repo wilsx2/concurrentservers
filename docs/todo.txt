@@ -7,8 +7,8 @@
     [X] Pre-Forked
     [X] Threaded
     [X] Pre-Threaded
-    [ ] poll
-    [ ] epoll
+    [X] poll
+    [X] epoll
     [ ] epoll_et
     [ ] io_uring
 [ ] Tune Pre-Forked and Pre-Threaded pool sizes
