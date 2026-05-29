@@ -12,7 +12,8 @@ int main() {
     
     for (int i = 0; i < SIZE_OF_PROCESS_POOL; ++i) {
         pid_t pid = fork();
-        assert(pid > -1);
+        if (pid < 0)
+            fatal_error("fork()");
 
 
         if (pid == 0) {
@@ -27,7 +28,7 @@ int main() {
 
                 handle_client_loop(client_fd);
             } 
-            assert(0); // Unreachable
+            fatal_error("Unreachable");
         }
         // I am parent. I must beget children to accept connections.
     }

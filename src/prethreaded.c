@@ -17,7 +17,8 @@ void* threaded_server_loop(void* ptr) {
         pthread_mutex_lock(&ctx->lock);
         int client_fd = accept(ctx->listen_fd, NULL, NULL);
         pthread_mutex_unlock(&ctx->lock);
-        assert(client_fd > -1);
+        if (client_fd < 0)
+            fatal_error("accept()");
 
         handle_client_loop(client_fd);
     } 

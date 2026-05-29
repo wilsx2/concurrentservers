@@ -72,7 +72,7 @@ def main():
     parser.add_argument(
         "--servers", "-s",
         type=str,
-        default="sequential,forking,preforking,threaded,prethreaded",
+        default="sequential,forking,preforking,threaded,prethreaded,poll",
         help="Comma seperated list of servers to request and benchmark"
     )
     parser.add_argument(

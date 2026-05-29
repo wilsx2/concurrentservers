@@ -9,6 +9,7 @@
     [X] Pre-Threaded
     [ ] poll
     [ ] epoll
+    [ ] epoll_et
     [ ] io_uring
 [ ] Tune Pre-Forked and Pre-Threaded pool sizes
 [ ]+ Become C++

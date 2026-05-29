@@ -42,27 +42,24 @@ int create_listener() {
 }
 
 
-const char *response = 
-"HTTP/1.1 200 OK\r\n\
-Content-Type: text/plain\r\n\
-Content-Length: 27\r\n\
-\r\n\
-Hello, world!... I guess...";
+#define PLAINTEXT_RESPONSE "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 27\r\n\r\nHello, world!... I guess..."
+int respond_with_404(int client_fd) {
+    static char request[4096];
+    int received = recv(client_fd, request, sizeof(request), 0);
+    if (received <= 0) {
+        if (received < 0 && errno != ECONNRESET)
+            fatal_error("recv()");
+        else
+            return -1;
+    }
+
+    int sent = send(client_fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+    if (sent < 0)
+        fatal_error("send()");
+    return 1;
+}
 
 void handle_client_loop(int client_fd) {
-    char request[4096];
-    while (1) {
-        int received = recv(client_fd, request, sizeof(request), 0);
-        if (received <= 0) {
-            if (received < 0 && errno != ECONNRESET)
-                fatal_error("recv()");
-            else
-                break;
-        }
-
-        int sent = send(client_fd, response, strlen(response), 0);
-        if (sent < 0)
-            fatal_error("send()");
-    }
+    while (respond_with_404(client_fd) >= 0);
     close(client_fd);
 }
