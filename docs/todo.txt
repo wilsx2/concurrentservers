@@ -6,10 +6,11 @@
     [X] Forked
     [X] Pre-Forked
     [X] Threaded
-    [ ] Pre-Threaded
+    [X] Pre-Threaded
     [ ] poll
     [ ] epoll
     [ ] io_uring
+[ ] Tune Pre-Forked and Pre-Threaded pool sizes
 [ ]+ Become C++
 [ ]+ Become Coroutines
 [ ]+ Compare to Boost::Asio
