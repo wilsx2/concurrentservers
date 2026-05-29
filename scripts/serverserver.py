@@ -20,7 +20,7 @@ def main():
                 if not data:
                     print(f"Received no data, disconnecting")
                     break
-                requested_server_name = data.decode()
+                requested_server_name = data.decode('utf-8')
 
                 print(f"Received request to run '{requested_server_name}'")
 
@@ -28,13 +28,13 @@ def main():
                     new_server = subprocess.Popen(f"build/{requested_server_name}")
                     if current_server:
                         current_server.kill()
-                        print(f"Previous server killed")
+                        print(f"Previous server kill")
                     current_server = new_server
-                    server_socket.sendall(b"SUCCESS")
+                    conn.sendall(b"SUCCESS")
                     print(f"Request fulfilled")
                 except Exception as e:
                     print(f"Failed to run: {e}")
-                    server_socket.sendall(f"ERROR {e}".encode())
+                    conn.sendall(f"ERROR {e}".encode('utf-8'))
 
 if __name__ == "__main__":
     main()
