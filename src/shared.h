@@ -2,6 +2,7 @@
 #include <netinet/in.h>
 #include <assert.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -39,6 +40,11 @@ int create_listener() {
         fatal_error("listen()");
 
     return listen_fd;
+}
+
+void set_nonblocking(int sockfd) {
+    int flags = fcntl(sockfd, F_GETFL, 0);
+    fcntl(sockfd, F_SETFL, flags | O_NONBLOCK);
 }
 
 

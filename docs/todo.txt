@@ -11,7 +11,11 @@
     [X] epoll
     [ ] epoll_et
     [ ] io_uring
-[ ] Tune Pre-Forked and Pre-Threaded pool sizes
+[ ] Refactor for clarity
+[ ] Ensure best representation
+    [ ] Attempt non-blocking
+    [ ] Attempt async multithreaded
+    [ ] Tune Pre-Forked and Pre-Threaded pool sizes
 [ ]+ Become C++
 [ ]+ Become Coroutines
 [ ]+ Compare to Boost::Asio

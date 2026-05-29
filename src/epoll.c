@@ -15,7 +15,9 @@ void accept_connection(int epfd, int listener_fd) {
     struct epoll_event ev;
     ev.data.fd = new_fd;
     ev.events = EPOLLIN | EPOLLOUT | EPOLLHUP;
-    epoll_ctl(epfd, EPOLL_CTL_ADD, new_fd, &ev);
+    int res = epoll_ctl(epfd, EPOLL_CTL_ADD, new_fd, &ev);
+    if (res < 0)
+        fatal_error("epoll_ctl()");
 }
 
 void close_connection(int epfd, int conn_fd) {
@@ -59,8 +61,8 @@ int main() {
                 if (events[i].events & EPOLLIN) {
                     int received = recv(events[i].data.fd, buffer, sizeof(buffer), 0);
 
-                if (received <= 0) {
-                    if (received < 0 && errno != ECONNRESET)
+                    if (received <= 0) {
+                        if (received < 0 && errno != ECONNRESET)
                             fatal_error("recv()");
                         else {
                             close_connection(epfd, events[i].data.fd);
@@ -72,6 +74,8 @@ int main() {
                     int sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
                     if (sent < 0 && errno != ECONNRESET)
                         fatal_error("send()");
+                    else
+                        close_connection(epfd, events[i].data.fd);
                 }
             }
         }
