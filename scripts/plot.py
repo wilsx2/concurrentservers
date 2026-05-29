@@ -4,11 +4,12 @@ import json
 import argparse
 from dataclasses import dataclass
 import matplotlib.pyplot as plt
+import numpy as np
 
 @dataclass
 class SampleGroup:
-    x: list[int]
-    y: list[float]
+    x: np.array[int]
+    y: np.array[float]
 
 def get_group(name: str) -> SampleGroup:
     group = SampleGroup([],[])
@@ -18,8 +19,8 @@ def get_group(name: str) -> SampleGroup:
                 if entry.is_file():
                     with open(entry, "r") as f:
                         sample = json.load(f)
-                        group.x.append(sample["arguments"]["concurrency"])
-                        group.y.append(sample["results"]["megabits_per_second"])
+                        group.x = np.append(group.x, sample["arguments"]["concurrency"])
+                        group.y = np.append(group.y, sample["results"]["megabits_per_second"])
     except:
         group = None
     return group
@@ -31,6 +32,7 @@ def make_plot(group_names: list[str]):
         group = get_group(name)
         if group:
             plt.scatter(group.x, group.y, label=name)
+            
         else:
             print(f"Data could not be found for '{name}'")
     
