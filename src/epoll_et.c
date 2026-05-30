@@ -65,24 +65,20 @@ int main() {
                 }
                 if (events[i].events & EPOLLIN) {
                     int received;
-                    while ((received = recv(events[i].data.fd, buffer, sizeof(buffer), 0)) > 0);
+                    while ((received = recv(events[i].data.fd, buffer, sizeof(buffer), 0)) > 0) {
+                        int sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+                        if (sent < 0 && errno != ECONNRESET) {
+                            if (errno != EWOULDBLOCK && errno != EAGAIN)
+                                fatal_error("send()");
+                            break;
+                        }
+                    }
 
                     if (received < 0 && errno != ECONNRESET) {
                         if (errno != EWOULDBLOCK && errno != EAGAIN)
                             fatal_error("recv()");
-                    } else {
-                        close_connection(epfd, events[i].data.fd);
-                        continue;
                     }
-                }
-                if (events[i].events & EPOLLOUT) {
-                    int sent;
-                    while ((sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0)) > 0);
-                    if (sent < 0 && errno != ECONNRESET) {
-                        if (errno != EWOULDBLOCK && errno != EAGAIN)
-                            fatal_error("send()");
-                    } else
-                        close_connection(epfd, events[i].data.fd);
+                    close_connection(epfd, events[i].data.fd);
                 }
             }
         }

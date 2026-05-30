@@ -59,12 +59,11 @@ int main() {
                         continue;
                     }
                 }
-            }
-            if (fds[i].revents & POLLOUT) {
+
                 int sent = send(fds[i].fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
                 if (sent < 0 && errno != ECONNRESET)
                     fatal_error("send()");
-            } 
+            }
         }
     } 
 

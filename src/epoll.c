@@ -69,13 +69,11 @@ int main() {
                             continue;
                         }
                     }
-                }
-                if (events[i].events & EPOLLOUT) {
+
                     int sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
                     if (sent < 0 && errno != ECONNRESET)
                         fatal_error("send()");
-                    else
-                        close_connection(epfd, events[i].data.fd);
+                    close_connection(epfd, events[i].data.fd);
                 }
             }
         }

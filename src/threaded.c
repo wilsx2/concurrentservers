@@ -20,6 +20,7 @@ int main() {
         pthread_t worker;
         int res = pthread_create(&worker, NULL, threaded_handle_client_loop, (void *)client_fd);
         assert(res > -1);
+        close(client_fd);
     } 
 
     return 0;

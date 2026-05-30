@@ -35,6 +35,8 @@ int main() {
     for (int i = 0; i < SIZE_OF_THREAD_POOL; ++i) {
         pthread_create(workers + i, NULL, threaded_server_loop, &ctx);
     }
+    close(ctx.listen_fd);
+
     // I will continue to run until I am stopped.
     while(1);
     return 0;

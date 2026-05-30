@@ -144,7 +144,7 @@ int main() {
     while (io_uring_submit_and_wait(&ring, 1) > 0) {
         struct io_uring_cqe *cqe;
         int res = io_uring_peek_cqe(&ring, &cqe);
-        if (res < 0)
+        if (res != 0)
             fatal_error("io_uring_peek_cqe()");
 
         int fd, op; //TODO: Replace with iouring function get_data

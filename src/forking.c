@@ -15,6 +15,7 @@ int main() {
         assert(pid > -1);
 
         if (pid == 0) {
+            close(listener_fd);
             // I am child
             // When my parent dies, there is no point to continue on.
             prctl(PR_SET_PDEATHSIG, SIGKILL); 
@@ -25,6 +26,7 @@ int main() {
             exit(EXIT_SUCCESS);
         }
 
+        close(client_fd);
         // I am parent. I must accept more connections and beget more children to serve them
     } 
 
