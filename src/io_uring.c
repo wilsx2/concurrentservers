@@ -101,7 +101,7 @@ void prep_send(struct io_uring *ring, int fd) {
     struct io_uring_sqe *sqe = io_uring_get_sqe(ring);
     if (sqe == NULL)
         fatal_error("io_uring_get_sqe()");
-    io_uring_prep_send(sqe, fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+    io_uring_prep_send(sqe, fd, MINIMAL_RESPONSE, strlen(MINIMAL_RESPONSE), 0);
     io_uring_sqe_set_flags(sqe, IOSQE_CQE_SKIP_SUCCESS);
     io_uring_sqe_set_data64(sqe, pack_ints(fd, OP_SEND));
 }

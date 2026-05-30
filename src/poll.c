@@ -60,7 +60,7 @@ int main() {
                     }
                 }
 
-                int sent = send(fds[i].fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+                int sent = send(fds[i].fd, MINIMAL_RESPONSE, strlen(MINIMAL_RESPONSE), 0);
                 if (sent < 0 && errno != ECONNRESET)
                     fatal_error("send()");
             }

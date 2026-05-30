@@ -70,7 +70,7 @@ int main() {
                         }
                     }
 
-                    int sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+                    int sent = send(events[i].data.fd, MINIMAL_RESPONSE, strlen(MINIMAL_RESPONSE), 0);
                     if (sent < 0 && errno != ECONNRESET)
                         fatal_error("send()");
                     close_connection(epfd, events[i].data.fd);

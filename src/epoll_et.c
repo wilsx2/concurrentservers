@@ -66,7 +66,7 @@ int main() {
                 if (events[i].events & EPOLLIN) {
                     int received;
                     while ((received = recv(events[i].data.fd, buffer, sizeof(buffer), 0)) > 0) {
-                        int sent = send(events[i].data.fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
+                        int sent = send(events[i].data.fd, MINIMAL_RESPONSE, strlen(MINIMAL_RESPONSE), 0);
                         if (sent < 0 && errno != ECONNRESET) {
                             if (errno != EWOULDBLOCK && errno != EAGAIN)
                                 fatal_error("send()");

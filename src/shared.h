@@ -3,7 +3,9 @@
 #include <assert.h>
 #include <unistd.h>
 #include <fcntl.h>
+#define _GNU_SOURCE
 #include <string.h>
+#include <memory.h>
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
@@ -49,25 +51,41 @@ void set_nonblocking(int sockfd) {
     fcntl(sockfd, F_SETFL, flags | O_NONBLOCK);
 }
 
+#define MINIMAL_RESPONSE "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"
+#define MINIMAL_RESPONSE_LEN (sizeof(MINIMAL_RESPONSE) - 1)
 
-#define PLAINTEXT_RESPONSE "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 27\r\n\r\nHello, world!... I guess..."
-int respond_with_404(int client_fd) {
-    static char request[4096];
-    int received = recv(client_fd, request, sizeof(request), 0);
-    if (received <= 0) {
-        if (received < 0 && errno != ECONNRESET)
-            fatal_error("recv()");
-        else
-            return -1;
-    }
-
-    int sent = send(client_fd, PLAINTEXT_RESPONSE, strlen(PLAINTEXT_RESPONSE), 0);
-    if (sent < 0)
-        fatal_error("send()");
-    return 1;
+const char *find_request_end(const char *data, size_t len) {
+    const char *end = memmem(data, len, "\r\n\r\n", 4);
+    return end ? end + 4 : NULL;
 }
 
 void handle_client_loop(int client_fd) {
-    while (respond_with_404(client_fd) >= 0);
+    // NOTE: This assumes that all HTTP requests are get requests, and is not sensative to their content
+
+    static const size_t BUFFER_SIZE = 1 << 12;
+    char buf[BUFFER_SIZE];
+    size_t filled = 0; // bytes currently in buf
+
+    while (1) {
+        // Append new data after whatever is already in the buffer
+        ssize_t n = recv(client_fd, buf + filled, BUFFER_SIZE - filled, 0);
+        if (n <= 0) // TODO: error check
+            break;
+        filled += (size_t)n;
+
+        // Send one response per complete request found in the buffer
+        const char *scan = buf;
+        const char *end;
+        while ((end = find_request_end(scan, (size_t)(buf + filled - scan))) != NULL) {
+            if (send(client_fd, MINIMAL_RESPONSE, MINIMAL_RESPONSE_LEN, 0) < 0) // TODO: error check
+                break;
+            scan = end;
+        }
+
+        // Shift any partial request to the front of the buffer
+        size_t leftover = (size_t)(buf + filled - scan);
+        memmove(buf, scan, leftover);
+        filled = leftover;
+    }
     close(client_fd);
 }
