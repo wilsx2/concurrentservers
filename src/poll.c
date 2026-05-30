@@ -3,64 +3,67 @@
 #include <unistd.h>
 #include <stdint.h>
 
-#define MAXIMUM_SOCKETS UINT16_MAX
+#define MAXIMUM_SOCKETS (1 << 12)
 
-void connection_add(struct pollfd fds[], size_t *last_i, int new_fd) {
+void connection_add(struct pollfd pfds[], struct connection conns[], size_t *last_i, int new_fd) {
     ++(*last_i);
-    fds[*last_i].fd = new_fd;
-    fds[*last_i].events = POLLIN | POLLOUT | POLLHUP;
+    pfds[*last_i].fd = new_fd;
+    pfds[*last_i].events = POLLIN | POLLOUT | POLLHUP;
+    conns[*last_i] = connection_create(new_fd);
 }
 
-void connection_erase(struct pollfd fds[], size_t *last_i, size_t i) {
-    close(fds[i].fd);
-    fds[i] = fds[*last_i];
+void connection_erase(struct pollfd pfds[], struct connection conns[], size_t *last_i, size_t i) {
+    close(pfds[i].fd);
+    pfds[i] = pfds[*last_i];
+    conns[i] = conns[*last_i];
     --(*last_i);
 }
 
 int main() {
-    struct pollfd fds[MAXIMUM_SOCKETS];
-    char buffer[4096];
-    size_t connections = 0;
+    struct pollfd pfds[MAXIMUM_SOCKETS];
+    struct connection conns[MAXIMUM_SOCKETS];
+    size_t connection_count = 0;
 
     // Create socket listener
-    fds[0].fd = create_listener();
-    fds[0].events = POLLIN;
+    pfds[0].fd = create_listener();
+    pfds[0].events = POLLIN;
 
     // Handle incoming connections
     while (1) {
-        int ret = poll(fds, MAXIMUM_SOCKETS, -1);
+        int ret = poll(pfds, MAXIMUM_SOCKETS, -1);
         if (ret < 0)
             fatal_error("poll()");
 
         // Accept connections from listener
-        if (fds[0].revents & POLLIN) {
-            int new_fd = accept(fds[0].fd, NULL, NULL);
+        if (pfds[0].revents & POLLIN) {
+            int new_fd = accept(pfds[0].fd, NULL, NULL);
             if (new_fd < 0)
                 fatal_error("accept()");
 
-            connection_add(fds, &connections, new_fd);
+            connection_add(pfds, conns, &connection_count, new_fd);
         }
 
         // Handle peer events
-        for (size_t i = connections; i > 0; --i) { // Reverse iteration b/c we may delete elements
-            if ((fds[i].revents & POLLERR) | (fds[i].revents & POLLHUP)) {
-                connection_erase(fds, &connections, i); // Case and point
+        for (size_t i = connection_count; i > 0; --i) { // Reverse iteration b/c we may delete elements
+            if ((pfds[i].revents & POLLERR) | (pfds[i].revents & POLLHUP)) {
+                connection_erase(pfds, conns, &connection_count, i); // Case and point
                 continue;
             }
 
-            if (fds[i].revents & POLLIN) {
-                int received = recv(fds[i].fd, buffer, sizeof(buffer), 0);
-
+            if (pfds[i].revents & POLLIN) {
+                int received = connection_recv(conns + i);
                 if (received <= 0) {
                     if (received < 0 && errno != ECONNRESET)
                         fatal_error("recv()");
                     else {
-                        connection_erase(fds, &connections, i);
+                        connection_erase(pfds, conns, &connection_count, i);
                         continue;
                     }
                 }
+            }
 
-                int sent = send(fds[i].fd, MINIMAL_RESPONSE, strlen(MINIMAL_RESPONSE), 0);
+            if (pfds[i].revents & POLLOUT) {
+                int sent = connection_send(conns + i);
                 if (sent < 0 && errno != ECONNRESET)
                     fatal_error("send()");
             }

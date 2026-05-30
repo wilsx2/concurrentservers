@@ -89,3 +89,64 @@ void handle_client_loop(int client_fd) {
     }
     close(client_fd);
 }
+
+struct connection {
+    int fd;
+    char buf[1028];
+    size_t filled;
+    char responses_to_send;
+    size_t bytes_to_send;
+};
+
+struct connection connection_create(int fd) {
+    return (struct connection){
+        .fd = fd,
+        .filled = 0,
+        .responses_to_send = 0,
+        .bytes_to_send = 0
+    };
+}
+
+int connection_recv(struct connection *conn) {
+    // Append new data after whatever is already in the buffer
+    int n = recv(conn->fd, conn->buf + conn->filled, sizeof(conn->buf) - conn->filled, 0);
+    if (n < 0) {
+        return -1;
+    }
+    conn->filled += (size_t)n;
+
+    // Queue one response per complete request found in the buffer
+    const char *scan = conn->buf;
+    const char *end;
+    while ((end = find_request_end(scan, (size_t)(conn->buf + conn->filled - scan))) != NULL) { // TODO: Check validity
+        ++conn->responses_to_send;
+        scan = end;
+    }
+
+    // Shift any partial request to the front of the buffer
+    size_t leftover = (size_t)(conn->buf + conn->filled - scan);
+    memmove(conn->buf, scan, leftover);
+    conn->filled = leftover;
+
+    return n;
+}
+
+int connection_send(struct connection *conn) {
+    // 
+    if (conn->bytes_to_send == 0) {
+        if (conn->responses_to_send > 0) {
+            conn->bytes_to_send = MINIMAL_RESPONSE_LEN;
+            --conn->responses_to_send;
+        } else {
+            return 0;
+        }
+    }
+
+    // Send from where we left off
+    int n = send(conn->fd, MINIMAL_RESPONSE + MINIMAL_RESPONSE_LEN - conn->bytes_to_send, conn->bytes_to_send, 0);
+    if (n < 0) {
+        return n;
+    }
+    conn->bytes_to_send -= n;
+    return n;
+}
