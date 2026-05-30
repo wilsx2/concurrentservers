@@ -24,11 +24,12 @@ int main() {
             // I must serve our clients
             while (1) {
                 int client_fd = accept(listen_fd, NULL, NULL);
-                assert(client_fd > -1);
+                if (client_fd < 0)
+                    fatal_error("accept()");
 
                 handle_client_loop(client_fd);
             } 
-            fatal_error("Unreachable");
+            assert(0); // unreachable
         }
         // I am parent. I must beget children to accept connections.
     }

@@ -7,8 +7,10 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
+#include <stdint.h>
 
 #define PORT 8080
+#define BACKLOG_SIZE UINT16_MAX // Backlog should be greater than number of concurrent connections tested
 
 void fatal_error(const char *msg) {
     perror(msg);
@@ -35,7 +37,7 @@ int create_listener() {
     res = bind(listen_fd, (struct sockaddr*)&listen_addr, sizeof(listen_addr));
     if (res < 0)
         fatal_error("bind()");
-    res = listen(listen_fd, 65536); // Backlog should be greater than number of concurrent connections tested
+    res = listen(listen_fd, BACKLOG_SIZE);
     if (res < 0)
         fatal_error("listen()");
 

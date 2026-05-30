@@ -9,14 +9,19 @@
     [X] Pre-Threaded
     [X] poll
     [X] epoll
-    [ ] epoll_et
+    [X] epoll_et
     [ ] io_uring
+    [ ] io_uring_ms
+[ ] Respond when received a complete HTTP request, not when the fixed size buffer fills
 [ ] Refactor for clarity
+    [ ] DRY
+    [ ] accept4
 [ ] Ensure best representation
-    [ ] Attempt non-blocking
-    [ ] Attempt async multithreaded
+    [ ] Non-blocking for poll and epoll noraml
     [ ] Tune Pre-Forked and Pre-Threaded pool sizes
+[ ]+ Try batch_cqe
+[ ]+ Try vectorized read
+[ ]+ Multithread Strongest Asyncrenous Model
 [ ]+ Become C++
 [ ]+ Become Coroutines
 [ ]+ Compare to Boost::Asio
-[ ]+ Attempt multi-threading / processing at the same time
